@@ -143,10 +143,12 @@ def main_gui():
             self.start_btn = tk.Button(btns, text="▶  Start Live Loop", bg="#c0392b", fg="white",
                                        font=("", 11, "bold"), width=20, command=self._start)
             self.stop_btn = tk.Button(btns, text="■  Stop", width=14, state="disabled", command=self._stop_manual)
+            self.start_btn.pack(side="left", padx=5)
             self.stop_btn.pack(side="left", padx=5)
             tk.Button(btns, text="Check ffmpeg", command=self._check_ffmpeg).pack(side="left", padx=5)
 
             tk.Label(frm, textvariable=self.status_var, font=("", 10, "bold")).grid(row=6, column=0, columnspan=2, sticky="w", **pad)
+            
             tk.Label(frm, textvariable=self.time_var).grid(row=6, column=2, sticky="e", **pad)
 
             tk.Label(frm, text="Log:").grid(row=7, column=0, sticky="w", **pad)
