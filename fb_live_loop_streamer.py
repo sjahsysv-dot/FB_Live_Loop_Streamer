@@ -27,7 +27,7 @@ def build_command(video_path, rtmp_url, preset_name, auto_restart_note=False):
     """Loop stream er ffmpeg command banay."""
     preset = PRESETS.get(preset_name)
     cmd = [
-        "ffmpeg",
+        find_ffmpeg() or "ffmpeg",
         "-re",                      # real-time pace e porbe
         "-stream_loop", "-1",       # infinite loop
         "-i", video_path,
@@ -49,8 +49,20 @@ def build_command(video_path, rtmp_url, preset_name, auto_restart_note=False):
 
 
 def find_ffmpeg():
+    """Bundled ffmpeg (EXE er vitore / pashe) age khuje, na pele system PATH e khuje."""
     from shutil import which
-    return which("ffmpeg")
+    candidates = []
+    meipass = getattr(sys, "_MEIPASS", None)
+    if meipass:
+        candidates += [os.path.join(meipass, "ffmpeg.exe"), os.path.join(meipass, "ffmpeg")]
+    if getattr(sys, "frozen", False):
+        candidates.append(os.path.join(os.path.dirname(sys.executable), "ffmpeg.exe"))
+    here = os.path.dirname(os.path.abspath(__file__))
+    candidates += [os.path.join(here, "ffmpeg.exe"), os.path.join(here, "ffmpeg")]
+    for c in candidates:
+        if os.path.isfile(c):
+            return c
+    return which("ffmpeg") or which("ffmpeg.exe")
 
 
 def run_selftest():
@@ -130,7 +142,6 @@ def main_gui():
             btns.grid(row=5, column=0, columnspan=3, **pad)
             self.start_btn = tk.Button(btns, text="▶  Start Live Loop", bg="#c0392b", fg="white",
                                        font=("", 11, "bold"), width=20, command=self._start)
-            self.start_btn.pack(side="left", padx=5)
             self.stop_btn = tk.Button(btns, text="■  Stop", width=14, state="disabled", command=self._stop_manual)
             self.stop_btn.pack(side="left", padx=5)
             tk.Button(btns, text="Check ffmpeg", command=self._check_ffmpeg).pack(side="left", padx=5)
